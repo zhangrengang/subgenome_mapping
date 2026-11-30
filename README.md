@@ -694,9 +694,11 @@ subgenome split may be carried by a few chromosomes while others disagree (excha
 subgenomes, or too few genes). `soi-wgdi chrsplit` splits the gene trees of a finished run by the
 chromosome of the reference genes and lets you build one tree per chromosome.
 
-It reads the same per-family files `genetrees` wrote, so give it **the same matrix and
-`rename.list`** as that run, plus the tmp directory and a GFF that maps reference genes to
-chromosomes:
+It does not re-align or re-build anything: it reuses the per-family files the `genetrees` run left
+in its tmp directory — `XG<i>.pep.aln.trimal` + `XG<i>.pep.aln.trimal.treefile` (`.cds.` when
+`tree_from=cds`), one family per row. So that directory **must still exist** (do not delete
+`<prefix>-subgenome.tmp` before this step), and the matrix and `rename.list` must be the ones that
+run used. Given those plus a GFF that maps reference genes to chromosomes:
 
 ```
 soi-wgdi chrsplit out-refguided/Reevesia_pubescens-combined.alignment.csv \
