@@ -10,6 +10,7 @@
    * [The example data](#the-example-data)
    * [FAQ](#faq)
    * [soi-wgdi subcommands](#soi-wgdi-subcommands)
+   * [Per-chromosome trees](#per-chromosome-trees)
 
 ## What it does
 
@@ -684,3 +685,45 @@ soi-wgdi chrsplit <alignment.csv> <all_species_gene.gff> <reference species> [op
 It finds the per-family files by the matrix row id genetrees used (`XG<i>`), so both `tree_from`
 modes work (`XG<i>.pep.aln.trimal*` or `XG<i>.cds.aln.trimal*`). The old order
 (`chrsplit <alignment.csv> <tmpdir> <gff> <refsp>`) still parses.
+
+## Per-chromosome trees
+
+Does the assignment hold chromosome by chromosome? A genome-wide tree can hide the problem: one
+subgenome split may be carried by a few chromosomes while others disagree (exchange between
+subgenomes, or too few genes). `soi-wgdi chrsplit` splits the gene trees of a finished run by the
+chromosome of the reference genes and lets you build one tree per chromosome.
+
+It reads the same per-family files `genetrees` wrote, so give it **the same matrix and
+`rename.list`** as that run, plus the tmp directory and a GFF that maps reference genes to
+chromosomes:
+
+```
+soi-wgdi chrsplit out-refguided/Reevesia_pubescens-combined.alignment.csv \
+	pre-study/all_species_gene.gff Reevesia_pubescens \
+	colnames=out-refguided/Reevesia_pubescens-combined.rename.list \
+	tmpdir=out-refguided/Reevesia_pubescens-subgenome.tmp \
+	prefix=out-refguided/Reevesia_pubescens-chr
+```
+
+One tree per chromosome, from those per-chromosome gene trees:
+
+```
+for gt in out-refguided/Reevesia_pubescens-chr.*.genetrees; do
+	pre=${gt%.genetrees}
+	astral-hybrid --root $outgroup -t 8 -i $gt > $pre.astral-hyb
+done
+```
+
+Outputs `out-refguided/<reference>-chr.<chrom>.genetrees`, `.alignments` and `.astral-hyb`. The
+gene trees of a chromosome are re-concatenated from the same alignment files, so nothing is
+re-aligned and the trees are directly comparable with the genome-wide one.
+
+What to look for: in **every** chromosome the copies of a sample should sit next to the same
+reference subgenome as in the genome-wide tree. A chromosome that instead groups the sample's copies
+together (or attaches them to the other subgenome) means the assignment is not chromosome-wide —
+either a real exchange/rearrangement or too few genes on that chromosome to resolve anything; report
+the counts per chromosome, not just the genome-wide tree.
+
+Only a chromosome-level reference makes this meaningful (in the example matrix every family is
+anchored on `Pr1`, so the split yields a single tree — measured: 293 families, 7 skipped because
+their anchor gene has no chromosome in `all_species_gene.gff`).
