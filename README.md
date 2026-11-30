@@ -679,6 +679,7 @@ soi-wgdi chrsplit <alignment.csv> <all_species_gene.gff> <reference species> [op
 | option | default | meaning |
 |---|---|---|
 | `tmpdir=` | `<prefix>.tmp`, or `./tmp` without a prefix | the directory `genetrees` wrote its per-family files to |
+| `anchor=` | the reference species argument | matrix column whose genes give the chromosome (e.g. `anchor=P_MK`) |
 | `prefix=` | none | writes `<prefix>.<chrom>.genetrees` + `.alignments` |
 | `colnames=` | required | must be the same matrix/colnames the `genetrees` run used, or the ids will not match |
 
@@ -702,8 +703,14 @@ soi-wgdi chrsplit out-refguided/Reevesia_pubescens-combined.alignment.csv \
 	pre-study/all_species_gene.gff Reevesia_pubescens \
 	colnames=out-refguided/Reevesia_pubescens-combined.rename.list \
 	tmpdir=out-refguided/Reevesia_pubescens-subgenome.tmp \
-	prefix=out-refguided/Reevesia_pubescens-chr
+	prefix=out-refguided/Reevesia_pubescens-chr anchor=P_MK
 ```
+
+The chromosome comes from one **anchor column** of the matrix — `anchor=<column name>`, the species whose
+genes carry a chromosome in `all_species_gene.gff`. In the example matrix that is the first column,
+`P_MK`; the reference species is not a column (its copies are `_R`/`_H`), so pass `anchor=P_MK`
+explicitly. If you omit it, the positional reference-species argument is used as the anchor, and a
+name that is not a column is rejected with the list of valid columns.
 
 One tree per chromosome, from those per-chromosome gene trees:
 
