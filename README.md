@@ -11,6 +11,7 @@
    * [FAQ](#faq)
    * [soi-wgdi subcommands](#soi-wgdi-subcommands)
    * [Per-chromosome trees](#per-chromosome-trees)
+   * [Ks between copies](#ks-between-copies-ks)
 
 ## What it does
 
@@ -736,3 +737,58 @@ the counts per chromosome, not just the genome-wide tree.
 Only a chromosome-level reference makes this meaningful (in the example matrix every family is
 anchored on `Pr1`, so the split yields a single tree — measured: 293 families, 7 skipped because
 their anchor gene has no chromosome in `all_species_gene.gff`).
+
+## Ks between copies (`ks`)
+
+The trees say *where* the copies attach; Ks says *how far apart* they are. That separates the two
+things a shared tree can mean: if a sample really carries the same WGD, its two copies should be
+about as diverged as the reference's two copies, and both should be clearly more diverged than the
+orthologous pairs (reference copy vs sample copy).
+
+```
+soi-wgdi ks <alignment.csv> <cds.fa> <pep.faa> colnames=<rename.list> \
+	col1=<column>[,<column>...] [col2=<column>[,<column>...]] \
+	[prefix=<output>] [tmpdir=<dir>] [ncpu=1] [clean=1] [align_software=muscle|mafft]
+```
+
+| option | default | meaning |
+|---|---|---|
+| `col1=` | required | column(s) whose genes form the first side of every pair |
+| `col2=` | `col1` | second side; omit it to pair columns **within** `col1` |
+| `colnames=` | required | `rename.list` of that matrix |
+| `prefix=` | derived from the columns | writes `<prefix>.ks` |
+| `tmpdir=` | `<prefix>.tmp` | one sub-directory per column combination (`wgdi -ks` uses fixed temp names in its cwd) |
+| `ncpu=` | 1 | combinations run in parallel |
+| `clean=` | 1 | delete the tmp directory afterwards; `0` keeps it for inspection |
+| `align_software=` | `muscle` | `mafft` also accepted |
+
+`col1` × `col2` is a cross product (unordered, duplicates dropped); pairs come from rows where both
+cells are non-empty. The `cds.fa`/`pep.faa` must hold **every gene id that can appear in a pair** —
+for cross-species pairs that means concatenating both sets:
+
+```
+cat pre-study/cds.fa out-refguided/Ungeria_floribunda.Reevesia_pubescens.cds > ks/all.cds
+cat pre-study/pep.faa out-refguided/Ungeria_floribunda.Reevesia_pubescens.pep > ks/all.pep
+
+soi-wgdi ks out-refguided/Reevesia_pubescens-combined.alignment.csv ks/all.cds ks/all.pep \
+	colnames=out-refguided/Reevesia_pubescens-combined.rename.list \
+	col1=Reevesia_pubescens_R,Ungeria_floribunda_R \
+	col2=Reevesia_pubescens_H,Ungeria_floribunda_H \
+	prefix=ks/pairs ncpu=4
+```
+
+Output `<prefix>.ks`, one row per pair: `id1  id2  ka_NG86  ks_NG86  ka_YN00  ks_YN00  col1  col2`
+(both the NG86 and the YN00 estimate; they agree closely in the example).
+
+Measured on the example data (Ungeria against *Reevesia pubescens*):
+
+| pair | n | median Ks |
+|---|---|---|
+| reference copy R × copy H (the WGD itself) | 299 | 0.211 |
+| sample R × reference R (orthologs) | 92 | **0.099** |
+| sample R × sample H (the sample's own copies) | 47 | **0.257** |
+| sample R × reference H, reference R × sample H (cross-paralogs) | 93 / 94 | 0.236 / 0.241 |
+
+Read it as: orthologs are the closest pairs (0.10), the reference's subgenome copies sit at 0.21,
+and Ungeria's own two copies at 0.26 — i.e. as diverged as the reference's WGD copies, not a recent
+species-specific duplication (that would show Ks far below 0.2).
