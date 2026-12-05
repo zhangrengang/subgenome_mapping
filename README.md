@@ -30,9 +30,9 @@ So the work is (i) to decide, for every reference gene family, which copy a read
 sequence of the sample belongs to, and (ii) to build trees that show whether that assignment
 recovers the reference's subgenomes.
 
-The name: "subgenome mapping" is deciding, for every query (a sample sequence), which reference
-subgenome it belongs to — one query per matrix cell, and only for the families where the sample
-has a query. Route 1 does it in two steps from reads (`compmap` → `baitmap`), route 2 by
+The name: "subgenome mapping" is deciding, for a query (a sample), which reference subgenome
+each of its sequences belongs to — one sequence per matrix cell, and only for the families where
+the sample has one. Route 1 does it in two steps from reads (`compmap` → `baitmap`), route 2 by
 orthology (`orthomap`).
 
 | route | idea | script |
