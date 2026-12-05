@@ -30,11 +30,13 @@ So the work is (i) to decide, for every reference gene family, which copy a read
 sequence of the sample belongs to, and (ii) to build trees that show whether that assignment
 recovers the reference's subgenomes.
 
-The name: "subgenome mapping" is that assignment — every sample gene onto one reference subgenome,
-one gene per matrix cell. In route 1 it is one process split over two steps: read mapping in which
-every read competes for the copies (`compmap`), then those assembled copies become matrix columns
-(`baitmap`). Route 2 does the same assignment by orthology (`orthomap`). The read mapping is a part
-of the mapping, not the whole of it. Two routes do (i) differently:
+The name: "subgenome mapping" is that assignment — the sample's sequence evidence onto the reference
+subgenomes, one sequence per matrix cell where the evidence allows it. It is not every gene: a gene
+orthologous to several copies at once, or to none, stays unassigned (that is what the empty cells
+and the `conflict` rows of the audit table are). Route 1 splits it into two steps and starts from
+reads: the reads first compete for the reference copies (`compmap`), and the copies assembled from
+those reads become matrix columns (`baitmap`). Route 2 assigns the sample's own assembled genes by
+orthology (`orthomap`). Read mapping is a part of the mapping, not the whole of it. Two routes do (i) differently:
 
 | route | idea | script |
 |---|---|---|
