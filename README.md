@@ -11,7 +11,7 @@
    * [FAQ](#faq)
    * [soi-wgdi subcommands](#soi-wgdi-subcommands)
    * [Per-chromosome trees](#per-chromosome-trees)
-   * [Ks between copies](#ks-between-copies-ks)
+   * [Ks between subgenomes](#ks-between-subgenomes-ks)
 
 ## What it does
 
@@ -738,7 +738,7 @@ Only a chromosome-level reference makes this meaningful (in the example matrix e
 anchored on `Pr1`, so the split yields a single tree — measured: 293 families, 7 skipped because
 their anchor gene has no chromosome in `all_species_gene.gff`).
 
-## Ks between copies (`ks`)
+## Ks between subgenomes (`ks`)
 
 The trees say *where* the copies attach; Ks says *how far apart* they are. That separates the two
 things a shared tree can mean: if a sample really carries the same WGD, its two copies should be
